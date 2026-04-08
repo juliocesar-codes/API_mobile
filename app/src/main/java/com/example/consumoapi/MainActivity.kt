@@ -60,8 +60,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-
 @Composable
 fun CepScreen(modifier: Modifier = Modifier) {
     var cepState by remember { mutableStateOf("") }
@@ -72,6 +70,7 @@ fun CepScreen(modifier: Modifier = Modifier) {
     var listaEnderecos by remember {
         mutableStateOf(listOf<Endereco>())
     }
+
 
     Column(
         modifier = modifier.fillMaxWidth()
@@ -112,7 +111,28 @@ fun CepScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(text = "Qual CEP está buscando?") },
                     trailingIcon = {
-                        IconButton( onClick = { /* TODO */ } ) {
+                        IconButton( onClick = {
+                            val call = RetrofitFactory().getEnderecoService().getEnderecoByCep(
+                                cep = cepState
+                            )
+                            call.enqueue(object: Callback<Endereco> {
+
+                                override fun onResponse(
+                                    call: Call<Endereco>,
+                                    response: Response<Endereco>
+                                ) {
+                                    Log.i("Teste", "${response.body()}")
+                                    listaEnderecos = listOf(response.body()!!)
+                                }
+
+                                override fun onFailure(
+                                    call: Call<Endereco>,
+                                    t: Throwable
+                                ) {
+                                    Log.i("Teste", "${t.message}")
+                                }
+                            })
+                        } ) {
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = ""
