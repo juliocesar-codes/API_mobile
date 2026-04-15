@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import com.example.consumoapi.model.Endereco
 import com.example.consumoapi.service.RetrofitFactory
 import com.example.consumoapi.ui.theme.ConsumoAPITheme
+import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -70,6 +72,8 @@ fun CepScreen(modifier: Modifier = Modifier) {
     var listaEnderecos by remember {
         mutableStateOf(listOf<Endereco>())
     }
+
+    val scope = rememberCoroutineScope()
 
 
     Column(
@@ -184,29 +188,35 @@ fun CepScreen(modifier: Modifier = Modifier) {
 
 //                    Pesquisa por UF, Cidade e Rua
                     IconButton( onClick = {
-                       val call =  RetrofitFactory().getEnderecoService().getEnderecoByUfCidadeRua(
-                            uf = ufState,
-                            cidade = cidadeState,
-                            rua = ruaState
-                        )
-
-                        call.enqueue(object: Callback<List<Endereco>> {
-                            override fun onResponse(
-                                call: Call<List<Endereco>>,
-                                response: Response<List<Endereco>>
-                            ) {
-//                                Log.i("Teste", "${response.body()}")
-
-                                listaEnderecos = response.body()!!
+                        scope.launch {
+                            try {
+                                listaEnderecos =  RetrofitFactory().getEnderecoService().getEnderecoByUfCidadeRua(
+                                    uf = ufState,
+                                    cidade = cidadeState,
+                                    rua = ruaState
+                                )
+                            }catch (e: Exception){
+                                Log.e("ERROR", e.message ?: "")
                             }
+                        }
 
-                            override fun onFailure(
-                                call: Call<List<Endereco>>,
-                                t: Throwable
-                            ) {
-                                Log.i("Teste", "${t.message}")
-                            }
-                        })
+//                        call.enqueue(object: Callback<List<Endereco>> {
+//                            override fun onResponse(
+//                                call: Call<List<Endereco>>,
+//                                response: Response<List<Endereco>>
+//                            ) {
+////                                Log.i("Teste", "${response.body()}")
+//
+//                                listaEnderecos = response.body()!!
+//                            }
+//
+//                            override fun onFailure(
+//                                call: Call<List<Endereco>>,
+//                                t: Throwable
+//                            ) {
+//                                Log.i("Teste", "${t.message}")
+//                            }
+//                        })
                     } ) {
                         Icon(
                             imageVector = Icons.Default.Search,
